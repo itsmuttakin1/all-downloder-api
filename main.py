@@ -237,6 +237,11 @@ def extract_media_sync(url: str) -> Dict[str, Any]:
         "extract_flat": False,
         "nocheckcertificate": True,
         "geo_bypass": True,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "ios", "tv_embedded", "web"],
+            }
+        },
     }
 
     cookies_path = os.getenv("YTDLP_COOKIES_FILE")
@@ -381,7 +386,11 @@ async def proxy_download(
     url: str = Query(..., description="Target media URL"),
     name: str = Query("download.mp4", description="Download filename"),
 ):
-    _require_allowed_origin(request)
+    if not _is_allowed_origin(request) and url not in URL_HEADERS:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Forbidden: requests are only allowed from {ALLOWED_ORIGIN}",
+        )
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise HTTPException(status_code=400, detail="Invalid media URL.")
