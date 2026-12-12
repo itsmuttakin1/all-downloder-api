@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: all-downloder-api
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
